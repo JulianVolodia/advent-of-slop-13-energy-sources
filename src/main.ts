@@ -194,9 +194,15 @@ function drawWall() {
 function drawWindow() {
   rect(196, 26, 36, 52, '#5a4630');
   rect(199, 29, 30, 46, '#0f1a33');
-  for (let i = 0; i < 14; i++) rect(200 + ((i * 37) % 28), 31 + ((i * 17) % 30), 1, 1, '#ffffff');
-  rect(214, 36, 8, 8, '#f3ead0');
-  rect(217, 46, 1, 1, '#0f1a33');
+  for (let i = 0; i < 16; i++) rect(200 + ((i * 37) % 28), 31 + ((i * 17) % 22), 1, 1, '#ffffff');
+  // Moon, then two snowy peaks rising from the bottom of the frame.
+  rect(212, 34, 8, 8, '#f3ead0');
+  rect(214, 36, 6, 4, '#e6dcc0');
+  triangle(206, 60, 16, 7, '#1a2a4a');
+  triangle(222, 56, 20, 6, '#1a2a4a');
+  triangle(206, 60, 4, 3, '#dfe9f5');
+  triangle(222, 56, 5, 3, '#dfe9f5');
+  rect(199, 73, 30, 2, '#1a2a4a');
   rect(214, 28, 2, 48, '#5a4630');
   rect(199, 50, 30, 2, '#5a4630');
 }
@@ -411,11 +417,24 @@ function drawTree(t: number) {
   rect(cx + 16, 147, 2, 5, '#f2c14e');
 }
 
+// A rug on the floor in front of the piano, with a gold border and a diamond pattern.
+function drawRug() {
+  rect(136, 222, 84, 14, '#7a1f2b');
+  rect(136, 222, 84, 1, '#c9a227');
+  rect(136, 235, 84, 1, '#c9a227');
+  for (let x = 142; x < 216; x += 8) {
+    rect(x, 227, 1, 1, '#c9a227');
+    rect(x + 1, 228, 2, 1, '#c9a227');
+    rect(x, 229, 1, 1, '#c9a227');
+  }
+}
+
 function drawEnding(t: number) {
   const k = endingAmount();
   if (k <= 0) return;
   ctx.save();
   ctx.globalAlpha = k;
+  drawRug();
   drawFireplace(t);
   drawTree(t);
   ctx.restore();
