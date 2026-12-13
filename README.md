@@ -1,32 +1,29 @@
-# My Advent of AI Slop entry
+# Energy sources
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+A dark room, one small browser game for Day 13 of [Advent of AI Slop](https://julianvolodia.github.io/advent-of-slop/).
+You walk around with a lantern and light a candle by each thing that gives you energy: a guitar, a piano, drones,
+books, sci-fi movies, stand-up comedy and a mountain walk. There is nothing to lose.
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+Live: https://julianvolodia.github.io/advent-of-slop-13-energy-sources/
 
-## Publishing
+## Controls
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+- WASD or arrow keys (or the left stick / D-pad of a gamepad) to walk.
+- E, Space or Enter (or the A button) to light a candle by the thing you stand next to.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+## Sources
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+- The room, the furniture, the drone and the mountain picture are drawn in code, pixel by pixel. No external images,
+  sounds or fonts are used. The mountain picture is a drawn landscape, not a photograph.
 
-## More
+## How it was made
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+Built with Claude Code, using Claude Haiku 5.5 (`claude-haiku-5-5`). Token usage was not measured.
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+## Commands
 
 ```sh
 pnpm install
 pnpm dev      # http://localhost:5173/
-pnpm build
+pnpm build    # typecheck and build to dist/; must pass before a push
 ```
