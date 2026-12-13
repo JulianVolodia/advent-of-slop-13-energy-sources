@@ -27,3 +27,8 @@ pnpm install
 pnpm dev      # http://localhost:5173/
 pnpm build    # typecheck and build to dist/; must pass before a push
 ```
+
+## The ending
+
+When all seven candles are lit, the room warms up over a few seconds: a fireplace, a decorated tree, and snow
+falling inside. Nothing else changes, and you can keep walking.

@@ -31,6 +31,9 @@ const THINGS: Thing[] = [
 const player = { x: 240, y: 226, facing: 1 as 1 | -1, moving: false, step: 0 };
 let caption = 'Walk around. Press E, Space or Enter next to something to light a candle by it.';
 let frame = 0;
+// Frames since the last candle was lit, once all seven are lit; -1 until then. Drives the warm ending.
+let endT = -1;
+const ENDING_FRAMES = 240;
 
 // ---------- Input ----------
 
@@ -101,12 +104,20 @@ function interact() {
     return;
   }
   t.lit = true;
-  caption = litCount() === THINGS.length
-    ? 'Every candle is lit. The room is warm, and nothing was lost. Keep walking if you like.'
-    : t.line;
+  if (litCount() === THINGS.length) {
+    endT = 0;
+    caption = 'Every candle is lit. The room is warm, and nothing was lost. Keep walking if you like.';
+  } else {
+    caption = t.line;
+  }
+}
+
+function endingAmount(): number {
+  return endT < 0 ? 0 : Math.min(1, endT / ENDING_FRAMES);
 }
 
 function update() {
+  if (endT >= 0) endT += 1;
   const k = { left: false, right: false, up: false, down: false };
   for (const c of keys) {
     if (LEFT.has(c)) k.left = true;
@@ -305,10 +316,78 @@ function drawPlayer(t: number) {
   rect(hx, y - 10 + Math.round(Math.sin(t / 7)), 1, 1, '#ffffff');
 }
 
+const LIGHTS: Array<[number, number, string]> = [
+  [40, 192, '#e74c3c'],
+  [53, 200, '#f2c14e'],
+  [44, 212, '#4da6c9'],
+  [56, 218, '#e74c3c'],
+  [38, 220, '#f2c14e'],
+  [50, 206, '#ffffff'],
+];
+
+const SNOW = Array.from({ length: 48 }, (_, i) => ({ x: (i * 97) % W, speed: 0.25 + ((i * 37) % 10) / 20, phase: (i * 53) % H }));
+
+function drawFireplace(t: number) {
+  rect(376, 124, 80, 8, '#5a3824');
+  rect(380, 132, 72, 40, '#7a3b2a');
+  for (let y = 134; y < 170; y += 5) {
+    for (let x = 380 + ((y / 5) % 2 === 0 ? 0 : 6); x < 452; x += 12) rect(x, y, 10, 1, '#5e2b1e');
+  }
+  rect(394, 148, 44, 24, '#140a06');
+  rect(378, 170, 76, 6, '#3a2418');
+  for (let i = 0; i < 9; i++) {
+    const h = 10 + Math.round(Math.abs(Math.sin(t / 6 + i * 1.7)) * 12);
+    const x = 396 + i * 4;
+    rect(x, 170 - h, 3, h, '#ff6b1a');
+    rect(x + 1, 170 - Math.round(h * 0.6), 1, Math.round(h * 0.6), '#ffd34d');
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(418, 160, 0, 418, 160, 110);
+  g.addColorStop(0, 'rgba(255, 120, 40, 0.35)');
+  g.addColorStop(1, 'rgba(255, 120, 40, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(308, 50, 220, 220);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawTree(t: number) {
+  rect(44, 226, 6, 10, '#5b3a1e');
+  triangle(47, 178, 26, 13, '#1f6b3a');
+  triangle(47, 196, 32, 19, '#25804a');
+  rect(46, 176, 3, 3, '#ffd34d');
+  for (const [x, y, c] of LIGHTS) {
+    if (Math.floor(t / 25 + x) % 2 === 0) rect(x, y, 2, 2, c);
+  }
+}
+
+function drawEnding(t: number) {
+  const k = endingAmount();
+  if (k <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = k;
+  drawFireplace(t);
+  drawTree(t);
+  ctx.restore();
+}
+
+function drawSnow(t: number) {
+  const k = endingAmount();
+  if (k <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = k * 0.9;
+  for (const f of SNOW) {
+    const x = (f.x + Math.sin(t / 40 + f.phase) * 6 + W) % W;
+    const y = (f.phase + t * f.speed) % H;
+    rect(x, y, 1, 1, '#ffffff');
+  }
+  ctx.restore();
+}
+
 function drawDarkness(t: number) {
+  const k = endingAmount();
   dctx.globalCompositeOperation = 'source-over';
   dctx.clearRect(0, 0, W, H);
-  dctx.fillStyle = 'rgba(6, 4, 14, 0.9)';
+  dctx.fillStyle = `rgba(6, 4, 14, ${0.9 * (1 - 0.85 * k)})`;
   dctx.fillRect(0, 0, W, H);
   dctx.globalCompositeOperation = 'destination-out';
 
@@ -406,8 +485,10 @@ function draw() {
   drawWindow();
   drawThings(frame);
   drawCandles(frame);
+  drawEnding(frame);
   drawPlayer(frame);
   drawDarkness(frame);
+  drawSnow(frame);
   drawHud();
 }
 
@@ -423,6 +504,11 @@ if (new URLSearchParams(location.search).has('test')) {
   (window as unknown as { __room: unknown }).__room = {
     things: () => THINGS.map((t) => ({ id: t.id, lit: t.lit })),
     player: () => ({ x: player.x, y: player.y }),
+    setPlayer: (x: number, y: number) => {
+      player.x = x;
+      player.y = y;
+    },
+    endT: () => endT,
     caption: () => caption,
   };
 }
