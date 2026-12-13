@@ -316,48 +316,90 @@ function drawPlayer(t: number) {
   rect(hx, y - 10 + Math.round(Math.sin(t / 7)), 1, 1, '#ffffff');
 }
 
-const LIGHTS: Array<[number, number, string]> = [
-  [40, 192, '#e74c3c'],
-  [53, 200, '#f2c14e'],
-  [44, 212, '#4da6c9'],
-  [56, 218, '#e74c3c'],
-  [38, 220, '#f2c14e'],
-  [50, 206, '#ffffff'],
-];
-
 const SNOW = Array.from({ length: 48 }, (_, i) => ({ x: (i * 97) % W, speed: 0.25 + ((i * 37) % 10) / 20, phase: (i * 53) % H }));
 
+const BAUBLES = ['#e74c3c', '#f2c14e', '#4da6c9'];
+const TREE_LIGHTS: Array<[number, number, string]> = [
+  [261, 116, '#e74c3c'],
+  [266, 122, '#f2c14e'],
+  [256, 128, '#4da6c9'],
+  [268, 130, '#e74c3c'],
+  [260, 136, '#f2c14e'],
+  [254, 140, '#e74c3c'],
+  [270, 140, '#4da6c9'],
+];
+
+// Fireplace on the back wall, behind the piano: brick chimney breast, mantel, garland, flames.
 function drawFireplace(t: number) {
-  rect(376, 124, 80, 8, '#5a3824');
-  rect(380, 132, 72, 40, '#7a3b2a');
-  for (let y = 134; y < 170; y += 5) {
-    for (let x = 380 + ((y / 5) % 2 === 0 ? 0 : 6); x < 452; x += 12) rect(x, y, 10, 1, '#5e2b1e');
+  rect(146, 104, 72, 46, '#7a3b2a');
+  for (let y = 106; y < 150; y += 6) {
+    for (let x = 146 + ((y / 6) % 2 === 0 ? 0 : 5); x < 218; x += 10) rect(x, y, 1, 5, '#5e2b1e');
   }
-  rect(394, 148, 44, 24, '#140a06');
-  rect(378, 170, 76, 6, '#3a2418');
-  for (let i = 0; i < 9; i++) {
-    const h = 10 + Math.round(Math.abs(Math.sin(t / 6 + i * 1.7)) * 12);
-    const x = 396 + i * 4;
-    rect(x, 170 - h, 3, h, '#ff6b1a');
-    rect(x + 1, 170 - Math.round(h * 0.6), 1, Math.round(h * 0.6), '#ffd34d');
+  rect(142, 99, 80, 6, '#5a3824');
+  rect(142, 99, 80, 1, '#8a5a40');
+  rect(142, 104, 80, 1, '#3e2418');
+  for (let x = 144; x < 222; x += 4) rect(x, 97 + (Math.floor(x / 4) % 2), 1, 1, '#2ecc71');
+  for (let x = 146; x < 220; x += 8) rect(x, 98, 2, 2, BAUBLES[Math.floor(x / 8) % 3] ?? '#ffffff');
+
+  rect(160, 118, 44, 3, '#120806');
+  rect(156, 121, 52, 29, '#120806');
+  rect(150, 149, 64, 2, '#3a2418');
+  rect(164, 144, 36, 4, '#4a2a15');
+  rect(166, 141, 30, 3, '#5a3420');
+  rect(168, 143, 6, 1, '#7a4a2a');
+
+  for (let i = 0; i < 8; i++) {
+    const cx = 168 + i * 4;
+    const h = 9 + Math.round(Math.abs(Math.sin(t / 5 + i * 1.7)) * 9) + (i % 3 === 0 ? 2 : 0);
+    rect(cx - 2, 141 - h, 4, h, '#c0392b');
+    rect(cx - 1, 141 - Math.round(h * 0.8), 2, Math.round(h * 0.8), '#ff6b1a');
+    rect(cx, 141 - Math.round(h * 0.5), 1, Math.round(h * 0.5), '#ffd34d');
   }
+  if (Math.floor(t / 10) % 2 === 0) {
+    rect(170, 146, 1, 1, '#ff6b1a');
+    rect(186, 145, 1, 1, '#ff9f1c');
+  } else {
+    rect(176, 146, 1, 1, '#ff6b1a');
+    rect(192, 145, 1, 1, '#ff9f1c');
+  }
+
   ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(418, 160, 0, 418, 160, 110);
+  const g = ctx.createRadialGradient(182, 132, 0, 182, 132, 70);
   g.addColorStop(0, 'rgba(255, 120, 40, 0.35)');
   g.addColorStop(1, 'rgba(255, 120, 40, 0)');
   ctx.fillStyle = g;
-  ctx.fillRect(308, 50, 220, 220);
+  ctx.fillRect(112, 62, 140, 140);
   ctx.globalCompositeOperation = 'source-over';
 }
 
+// One tier of a pixel tree: lit on the left, shaded on the right.
+function tier(cx: number, top: number, h: number, hw: number) {
+  for (let i = 0; i < h; i++) {
+    const half = Math.round((hw * (i + 1)) / h);
+    const y = top + i;
+    rect(cx - half, y, half, 1, '#2f8f50');
+    rect(cx, y, half + 1, 1, '#14502b');
+  }
+}
+
+// Christmas tree on the back wall, behind the drones, with presents at its foot.
 function drawTree(t: number) {
-  rect(44, 226, 6, 10, '#5b3a1e');
-  triangle(47, 178, 26, 13, '#1f6b3a');
-  triangle(47, 196, 32, 19, '#25804a');
-  rect(46, 176, 3, 3, '#ffd34d');
-  for (const [x, y, c] of LIGHTS) {
+  const cx = 262;
+  tier(cx, 98, 22, 9);
+  tier(cx, 112, 24, 14);
+  tier(cx, 124, 26, 19);
+  rect(cx - 1, 94, 3, 3, '#ffd34d');
+  if (Math.floor(t / 30) % 2 === 0) {
+    rect(cx - 2, 95, 1, 1, '#fff7c2');
+    rect(cx + 2, 95, 1, 1, '#fff7c2');
+  }
+  for (const [x, y, c] of TREE_LIGHTS) {
     if (Math.floor(t / 25 + x) % 2 === 0) rect(x, y, 2, 2, c);
   }
+  rect(cx - 24, 146, 8, 6, '#c0392b');
+  rect(cx - 21, 146, 2, 6, '#f2c14e');
+  rect(cx + 14, 147, 6, 5, '#2e86ab');
+  rect(cx + 16, 147, 2, 5, '#f2c14e');
 }
 
 function drawEnding(t: number) {
@@ -483,9 +525,9 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
   drawWall();
   drawWindow();
+  drawEnding(frame);
   drawThings(frame);
   drawCandles(frame);
-  drawEnding(frame);
   drawPlayer(frame);
   drawDarkness(frame);
   drawSnow(frame);
