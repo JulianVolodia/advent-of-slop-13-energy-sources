@@ -329,6 +329,8 @@ const TREE_LIGHTS: Array<[number, number, string]> = [
   [270, 140, '#4da6c9'],
 ];
 
+const TREE_ORNAMENTS: Array<[number, number]> = [[258, 104], [266, 110], [252, 120], [270, 124], [262, 132], [246, 146], [276, 138]];
+
 // Fireplace on the back wall, behind the piano: brick chimney breast, mantel, garland, flames.
 function drawFireplace(t: number) {
   rect(146, 104, 72, 46, '#7a3b2a');
@@ -393,9 +395,16 @@ function drawTree(t: number) {
     rect(cx - 2, 95, 1, 1, '#fff7c2');
     rect(cx + 2, 95, 1, 1, '#fff7c2');
   }
+  // Garland zigzagging down the tree, then the blinking lights and ornaments on top of it.
+  for (let i = 0; i < 24; i++) {
+    const gy = 102 + i * 2;
+    const gx = cx + (i % 4 < 2 ? -1 : 1) * Math.min(12, Math.round(i * 0.7));
+    rect(gx, gy, 1, 1, '#f2c14e');
+  }
   for (const [x, y, c] of TREE_LIGHTS) {
     if (Math.floor(t / 25 + x) % 2 === 0) rect(x, y, 2, 2, c);
   }
+  for (const [x, y] of TREE_ORNAMENTS) rect(x, y, 2, 2, BAUBLES[(x + y) % 3] ?? '#ffffff');
   rect(cx - 24, 146, 8, 6, '#c0392b');
   rect(cx - 21, 146, 2, 6, '#f2c14e');
   rect(cx + 14, 147, 6, 5, '#2e86ab');
